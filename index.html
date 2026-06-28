@@ -3,2091 +3,442 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DG Cloud | Next-Gen Cloud Hosting</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&family=JetBrains+Mono:wght=400;500;700&display=swap"
-      rel="stylesheet"
-    />
-
+    <title>DG Host | Professional Hosting</title>
     <style>
-      /* --- CSS VARIABLES & THEME --- */
       :root {
-        --bg-dark: #070913;
-        --bg-card: #0d1222;
-        --bg-panel: #11172c;
-        --text-main: #f3f4f6;
-        --text-muted: #8e9bb4;
-        --accent-primary: #6366f1;
-        --accent-glow: rgba(99, 102, 241, 0.25);
-        --accent-cyan: #06b6d4;
-        --gradient-text: linear-gradient(135deg, #a5b4fc 0%, #6366f1 100%);
-        --transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-
-        /* Cryptographic Verification Specific Role Colors */
-        --role-owner: #ef4444; /* Red */
-        --role-co-owner: #f97316; /* Orange */
-        --role-manager: #3b82f6; /* Blue */
-        --role-admin: #10b981; /* Green */
+        --primary: #6d28d9;
+        --accent: #a78bfa;
+        --bg: #0f172a;
+        --card-bg: rgba(30, 41, 59, 0.7);
+        --text: #f8fafc;
+        --discord: #5865f2;
       }
-
-      /* --- GLOBAL RESETS & TECH GRID --- */
       * {
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-        font-family: "Plus Jakarta Sans", sans-serif;
       }
-
-      html {
-        scroll-behavior: smooth;
-        overflow-x: hidden;
-      }
-
       body {
-        background-color: var(--bg-dark);
-        background-image: linear-gradient(
-            rgba(255, 255, 255, 0.01) 1px,
-            transparent 1px
-          ),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
-        background-size: 40px 40px;
-        background-position: center center;
-        color: var(--text-main);
-        overflow-x: hidden;
+        font-family: "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        cursor: none;
         line-height: 1.6;
-        width: 100%;
-        cursor: none !important;
       }
 
-      /* Keep webpage fixed and unscrollable until captcha verification is solved */
-      body.captcha-locked {
-        overflow: hidden !important;
-        height: 100vh;
-      }
-
-      /* --- INITIAL BROWSER GATEWAY CAPTCHA OVERLAY --- */
-      .captcha-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(5, 7, 19, 0.94);
-        backdrop-filter: blur(30px);
-        z-index: 9999999;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-        transition: opacity 0.5s ease, transform 0.5s ease;
-      }
-
-      .captcha-overlay.verified {
-        opacity: 0;
-        pointer-events: none;
-        transform: scale(1.05);
-      }
-
-      .captcha-box {
-        background: #0d1224;
-        border: 1px solid rgba(99, 102, 241, 0.25);
-        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8),
-          0 0 40px rgba(99, 102, 241, 0.05);
-        border-radius: 20px;
-        padding: 3rem 2.5rem;
-        max-width: 440px;
-        width: 100%;
-        text-align: center;
-        box-sizing: border-box;
-      }
-
-      .captcha-box h2 {
-        font-size: 1.6rem;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin-bottom: 0.5rem;
-        background: var(--gradient-text);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-
-      .captcha-box p {
-        font-size: 0.9rem;
-        color: var(--text-muted);
-        margin-bottom: 2rem;
-      }
-
-      .captcha-display-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        margin-bottom: 1.5rem;
-      }
-
-      .captcha-code-container {
-        background: linear-gradient(135deg, #161b33 0%, #0a0e1a 100%);
-        border: 1px dashed rgba(6, 182, 212, 0.4);
-        padding: 0.8rem 2rem;
-        border-radius: 10px;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--accent-cyan);
-        letter-spacing: 6px;
-        user-select: none;
-        text-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
-        font-style: italic;
-        text-decoration: line-through rgba(255, 255, 255, 0.15) 2px;
-      }
-
-      .captcha-refresh-btn {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        color: var(--text-muted);
-        border-radius: 8px;
-        width: 44px;
-        height: 44px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 1.2rem;
-        transition: var(--transition);
-      }
-
-      .captcha-refresh-btn:hover {
-        background: rgba(99, 102, 241, 0.15);
-        border-color: var(--accent-primary);
-        color: #ffffff;
-      }
-
-      .captcha-input-field {
-        width: 100%;
-        background: #05070d;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 1rem 1.2rem;
-        border-radius: 8px;
-        color: #ffffff;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 1.1rem;
-        text-align: center;
-        letter-spacing: 2px;
-        outline: none;
-        margin-bottom: 0.8rem;
-        transition: var(--transition);
-        text-transform: uppercase;
-      }
-
-      .captcha-input-field:focus {
-        border-color: var(--accent-primary);
-        box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
-      }
-
-      .captcha-error-msg {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 0.8rem;
-        color: #ef4444;
-        min-height: 20px;
-        margin-bottom: 1.2rem;
-        visibility: hidden;
-      }
-
-      /* Cursor override properties */
-      a,
-      button,
-      input,
-      select,
-      textarea,
-      .btn,
-      .pricing-card,
-      .manifest-card,
-      .tab-btn,
-      .tos-rule-item,
-      .game-card,
-      .captcha-refresh-btn,
-      .captcha-input-field {
-        cursor: none !important;
-      }
-
-      /* Forcefully restore normal desktop cursor on victory triggers */
-      body.show-normal-cursor,
-      body.show-normal-cursor * {
-        cursor: auto !important;
-      }
-
-      /* --- WINDOWS-STYLE NEON CURSOR SYSTEM --- */
-      .custom-pointer {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 24px;
-        height: 24px;
-        pointer-events: none;
-        z-index: 100000000;
-        will-change: transform;
-        transform: translate3d(-100px, -100px, 0);
-        display: none;
-        filter: drop-shadow(0 0 4px var(--accent-cyan))
-          drop-shadow(0 0 10px rgba(6, 182, 212, 0.6));
-      }
-
-      .custom-pointer::before {
-        content: "";
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        background: var(--accent-cyan);
-        clip-path: polygon(
-          0 0,
-          0 100%,
-          28% 73%,
-          59% 100%,
-          75% 91%,
-          46% 66%,
-          86% 66%
-        );
-      }
-
-      .cursor-aura {
-        position: fixed;
-        top: -12px;
-        left: -12px;
-        width: 48px;
-        height: 48px;
-        border: 1px solid rgba(6, 182, 212, 0.3);
+      .cursor {
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--accent);
         border-radius: 50%;
-        pointer-events: none;
-        z-index: 99999999;
-        will-change: transform;
-        transform: translate3d(-1000px, -1000px, 0);
-        transition: transform 0.1s ease-out, width 0.3s, height 0.3s,
-          border-color 0.3s;
-        box-shadow: inset 0 0 8px rgba(6, 182, 212, 0.1),
-          0 0 12px rgba(6, 182, 212, 0.1);
-        display: none;
-      }
-
-      @media (min-width: 769px) {
-        body:not(.show-normal-cursor) .custom-pointer,
-        body:not(.show-normal-cursor) .cursor-aura {
-          display: block;
-        }
-        /* Safely clear custom graphics elements if visibility mode requested */
-        body.show-normal-cursor .custom-pointer,
-        body.show-normal-cursor .cursor-aura {
-          display: none !important;
-        }
-      }
-
-      body.cursor-hovering:not(.show-normal-cursor) .custom-pointer {
-        filter: drop-shadow(0 0 6px #6366f1)
-          drop-shadow(0 0 14px rgba(99, 102, 241, 0.8));
-      }
-      body.cursor-hovering:not(.show-normal-cursor) .custom-pointer::before {
-        background: var(--accent-primary);
-      }
-
-      body.cursor-hovering:not(.show-normal-cursor) .cursor-aura {
-        width: 58px;
-        height: 58px;
-        border-color: rgba(99, 102, 241, 0.6);
-        box-shadow: inset 0 0 12px rgba(99, 102, 241, 0.2),
-          0 0 20px rgba(99, 102, 241, 0.2);
-      }
-
-      /* --- FLOATING BACKGROUND BLOSSOMS --- */
-      #flower-canvas {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
         pointer-events: none;
-        z-index: 999;
-        will-change: transform;
+        z-index: 9999;
+        box-shadow: 0 0 10px var(--accent);
+        transition: transform 0.1s;
+        transform: translate(-50%, -50%);
       }
 
-      /* --- NAVBAR --- */
-      header {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        padding: 1.5rem 10%;
+      nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: rgba(7, 9, 19, 0.75);
-        background-image: linear-gradient(
-          to bottom,
-          rgba(7, 9, 19, 0.9),
-          rgba(7, 9, 19, 0.6)
-        );
-        border-bottom: 1px solid rgba(99, 102, 241, 0.1);
-        backdrop-filter: blur(20px);
-        z-index: 1000;
-        opacity: 0;
-        transform: translateY(-20px);
-        animation: slideDownIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-        animation-delay: 0.2s;
+        padding: 2rem 10%;
       }
-
       .logo {
-        font-size: 1.6rem;
+        font-size: 1.8rem;
         font-weight: 800;
-        letter-spacing: 3px;
-        background: var(--gradient-text);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        transition: var(--transition);
-        display: inline-block;
+        color: var(--accent);
       }
-
-      nav a {
-        color: var(--text-muted);
-        text-decoration: none;
-        margin-left: 2.5rem;
-        font-weight: 600;
-        font-size: 0.95rem;
-        transition: var(--transition);
-        position: relative;
-        z-index: 1001;
-        letter-spacing: 0.5px;
-      }
-
-      nav a:hover {
-        color: var(--text-main);
-        text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-      }
-
-      /* --- HERO --- */
-      .hero {
-        min-height: 95vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        padding: 6rem 5% 2rem 5%;
-        position: relative;
-        opacity: 0;
-        transform: translateY(40px);
-        animation: slideUpIn 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-        animation-delay: 0.4s;
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-      }
-
-      .hero h1 {
-        font-size: clamp(1.8rem, 4.5vw, 4.2rem);
-        font-weight: 800;
-        line-height: 1.2;
-        margin-bottom: 1.5rem;
-        width: 100%;
-        max-width: 1050px;
-        letter-spacing: -0.8px;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-      }
-
-      .hero h1 span {
-        background: var(--gradient-text);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        display: inline-block;
-      }
-
-      .hero p {
-        color: var(--text-muted);
-        font-size: clamp(0.95rem, 1.5vw, 1.2rem);
-        width: 100%;
-        max-width: 700px;
-        margin-bottom: 3rem;
-        line-height: 1.6;
-        padding: 0 1rem;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-      }
-
-      .hero-btn-group {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 1.2rem;
-        width: 100%;
-        max-width: 500px;
-        padding: 0 1rem;
-      }
-
-      /* --- BUTTONS --- */
-      .btn {
-        display: inline-block;
-        padding: 0.95rem 2.2rem;
-        font-weight: 600;
-        border-radius: 8px;
-        transition: var(--transition);
-        text-decoration: none;
+      .currency-box {
+        background: var(--primary);
+        padding: 10px;
+        border-radius: 20px;
         border: none;
-        font-size: 0.95rem;
-        text-align: center;
-        white-space: nowrap;
-      }
-
-      .btn-primary {
-        background: var(--accent-primary);
         color: white;
-        box-shadow: 0 4px 25px var(--accent-glow);
-        flex: 1;
-      }
-
-      .btn-primary:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(99, 102, 241, 0.45);
-      }
-
-      .btn-secondary {
-        background: rgba(255, 255, 255, 0.02);
-        color: var(--text-main);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        flex: 1;
-      }
-
-      .btn-secondary:hover {
-        background: rgba(255, 255, 255, 0.05);
-        border-color: var(--accent-primary);
-        transform: translateY(-3px);
-      }
-
-      /* Locked Button Styling Override */
-      .btn-locked {
-        background: rgba(255, 255, 255, 0.05) !important;
-        border: 1px dashed #ef4444 !important;
-        color: #ef4444 !important;
-        box-shadow: none !important;
-        pointer-events: none !important;
-        transform: none !important;
-        opacity: 0.6;
-      }
-      .btn-locked::after {
-        content: " 🔒 (Solve Matcher Below)";
-        font-size: 0.8rem;
         font-weight: bold;
+        cursor: pointer;
       }
 
-      /* --- PRICING NAVIGATION TABS --- */
-      .tabs-container {
+      .hero {
+        text-align: center;
+        padding: 100px 10%;
+        background: radial-gradient(circle, #2e1065, #0f172a);
+      }
+      .btn {
+        padding: 15px 40px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 20px;
+      }
+
+      .container {
+        padding: 50px 10%;
+      }
+      .tabs {
         display: flex;
         justify-content: center;
-        margin-bottom: 4rem;
-        gap: 1rem;
+        gap: 20px;
+        margin-bottom: 40px;
         flex-wrap: wrap;
       }
-
       .tab-btn {
-        background: rgba(19, 26, 44, 0.4);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 0.85rem 2.2rem;
-        color: var(--text-muted);
-        font-size: 1rem;
-        font-weight: 600;
-        border-radius: 30px;
-        transition: var(--transition);
-        outline: none;
-      }
-
-      .tab-btn.active {
-        background: var(--accent-primary);
+        background: #1e293b;
+        border: 1px solid var(--primary);
         color: white;
-        border-color: var(--accent-primary);
-        box-shadow: 0 0 25px var(--accent-glow);
+        padding: 12px 30px;
+        cursor: pointer;
+        border-radius: 25px;
+      }
+      .tab-btn.active {
+        background: var(--primary);
       }
 
-      .pricing-grid-wrapper {
-        display: none;
-      }
-
-      .pricing-grid-wrapper.active {
+      .grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 2rem;
-        max-width: 1200px;
-        margin: 0 auto;
-        width: 100%;
+        gap: 20px;
+        margin-bottom: 40px;
       }
-
-      /* --- LAYOUT BOUNDS CONFIGURATION --- */
-      .section-padding {
-        padding: 8rem 10% 4rem 10%;
-        max-width: 1400px;
-        margin: 0 auto;
-        width: 100%;
+      .card {
+        background: var(--card-bg);
+        padding: 25px;
+        border-radius: 15px;
+        border: 1px solid #334155;
       }
-
-      .section-title {
-        text-align: center;
-        font-size: clamp(2rem, 4vw, 3rem);
-        font-weight: 800;
-        margin-bottom: 1.5rem;
-        letter-spacing: -0.5px;
-      }
-
-      .section-subtitle {
-        text-align: center;
-        color: var(--text-muted);
-        margin-bottom: 5rem;
-        font-size: 1.1rem;
-        padding: 0 1rem;
-      }
-
-      /* --- PRICING CARDS --- */
-      .pricing-card {
-        background: rgba(13, 18, 34, 0.4);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.03);
-        border-radius: 20px;
-        padding: 3rem 2rem;
-        text-align: center;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: var(--transition);
-        width: 100%;
-      }
-
-      .pricing-card:hover {
-        transform: translateY(-10px);
-        border-color: rgba(99, 102, 241, 0.4);
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
-          0 0 30px rgba(99, 102, 241, 0.05);
-      }
-
-      .pricing-card.popular {
-        border: 2px solid var(--accent-primary);
-        box-shadow: 0 15px 35px var(--accent-glow);
-        background: rgba(17, 23, 44, 0.7);
-      }
-
-      .badge {
-        position: absolute;
-        top: -14px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: var(--accent-primary);
-        color: white;
-        padding: 0.35rem 1.2rem;
-        font-size: 0.8rem;
-        font-weight: 700;
-        border-radius: 20px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        white-space: nowrap;
-      }
-
       .price {
-        font-size: clamp(2.5rem, 4vw, 3.5rem);
-        font-weight: 800;
-        margin: 1.5rem 0;
-        color: var(--text-main);
-      }
-
-      .price span {
-        font-size: 1.1rem;
-        color: var(--text-muted);
-        font-weight: 400;
-      }
-
-      .pricing-features {
-        list-style: none;
-        margin: 2.5rem 0;
-        text-align: left;
-        padding-left: 0.5rem;
-      }
-
-      .pricing-features li {
-        margin-bottom: 1rem;
-        color: var(--text-muted);
-        font-size: 1rem;
-        display: flex;
-        align-items: center;
-        word-break: break-word;
-      }
-
-      .pricing-features li::before {
-        content: "✓";
-        color: var(--accent-cyan);
         font-weight: bold;
-        margin-right: 1rem;
-        font-size: 1.1rem;
-        flex-shrink: 0;
+        color: #fbbf24;
+        margin: 15px 0;
+        font-size: 1.2rem;
+      }
+      .buy-btn {
+        display: block;
+        background: var(--discord);
+        color: white;
+        padding: 10px;
+        text-align: center;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+      .buy-btn:hover {
+        background: #4752c4;
       }
 
-      /* --- CONTROL PANEL HUB & GAME LOOP MAP --- */
-      .panel-section {
-        background: linear-gradient(180deg, transparent 0%, #060810 100%);
-        position: relative;
-        width: 100%;
-      }
-
-      .panel-outer-container {
-        max-width: 1100px;
-        margin: 0 auto;
-        position: relative;
-        width: 100%;
-      }
-
-      .panel-wrapper {
-        width: 100%;
-        background: #0d1224;
-        border: 1px solid rgba(99, 102, 241, 0.3);
-        border-radius: 24px;
-        padding: 4rem 3.5rem;
-        text-align: left;
-        position: relative;
-        overflow: hidden;
-        display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
-        gap: 3rem;
-        align-items: center;
-        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
-          inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      }
-
-      .panel-wrapper::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-          circle at 80% 20%,
-          rgba(6, 182, 212, 0.08),
-          transparent 60%
-        );
-        pointer-events: none;
-      }
-
-      .panel-tag {
-        color: var(--accent-cyan);
-        text-transform: uppercase;
-        font-size: 0.85rem;
-        font-weight: 700;
-        letter-spacing: 3px;
-        margin-bottom: 1.2rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .panel-tag::before {
-        content: "";
-        width: 6px;
-        height: 6px;
-        background: var(--accent-cyan);
-        border-radius: 50%;
-        box-shadow: 0 0 8px var(--accent-cyan);
-      }
-
-      .panel-wrapper h2 {
-        font-size: clamp(1.8rem, 3vw, 2.8rem);
-        margin-bottom: 1.2rem;
-        font-weight: 800;
-        line-height: 1.2;
-        letter-spacing: -0.5px;
-        background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-
-      .panel-wrapper p {
-        color: var(--text-muted);
-        font-size: 1.05rem;
-        margin-bottom: 2.5rem;
-        line-height: 1.7;
-      }
-
-      /* --- RETRO NEON MINI-GAME STYLES --- */
-      .game-container {
-        width: 100%;
-        background: #05070d;
-        border: 1px solid rgba(99, 102, 241, 0.2);
-        border-radius: 16px;
-        padding: 1.8rem;
-        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+      .team-section {
+        padding: 50px 10%;
         text-align: center;
       }
-
-      .game-header {
-        margin-bottom: 1.5rem;
-        font-family: "JetBrains Mono", monospace;
-      }
-
-      .game-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--accent-cyan);
-        text-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
-        margin-bottom: 0.4rem;
-        letter-spacing: 1px;
-      }
-
-      .game-stats {
-        font-size: 0.85rem;
-        color: var(--text-muted);
-      }
-
-      .game-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-        max-width: 340px;
-        margin: 0 auto;
-      }
-
-      .game-card {
-        aspect-ratio: 1;
-        background: #0d1224;
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+      .team-grid {
         display: flex;
         justify-content: center;
-        align-items: center;
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: transparent;
-        transition: transform 0.3s, background-color 0.3s, border-color 0.3s,
-          color 0.1s;
-        user-select: none;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 20px;
       }
-
-      .game-card.flipped {
-        background: rgba(99, 102, 241, 0.15);
-        border-color: var(--accent-primary);
-        color: #ffffff;
-        transform: rotateY(180deg);
-      }
-
-      .game-card.matched {
-        background: rgba(16, 185, 129, 0.15);
-        border-color: var(--role-admin);
-        color: #10b981 !important;
-        transform: scale(0.95);
-        pointer-events: none;
-      }
-
-      .game-message {
-        margin-top: 1.5rem;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 0.85rem;
-        min-height: 24px;
-        line-height: 1.4;
-      }
-
-      /* --- BIG WIN POPUP CONGRATULATIONS HUD --- */
-      .win-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(5, 7, 13, 0.96);
-        backdrop-filter: blur(25px);
-        z-index: 999999;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      .team-card {
+        background: var(--card-bg);
         padding: 20px;
+        border-radius: 15px;
+        width: 200px;
+        border: 1px solid #334155;
       }
-
-      .win-overlay.active {
-        opacity: 1;
-        pointer-events: auto;
+      .red {
+        color: #ff4d4d;
       }
-
-      .win-modal {
-        background: #0d1222;
-        border: 2px solid var(--role-admin);
-        box-shadow: 0 0 50px rgba(16, 185, 129, 0.3),
-          inset 0 0 20px rgba(16, 185, 129, 0.1);
-        border-radius: 24px;
-        padding: 3.5rem 2rem;
-        text-align: center;
-        max-width: 550px;
-        width: 100%;
-        transform: scale(0.7) translateY(30px);
-        transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        box-sizing: border-box;
-        overflow: hidden;
+      .purple {
+        color: #c084fc;
       }
-
-      .win-overlay.active .win-modal {
-        transform: scale(1) translateY(0);
+      .blue {
+        color: #3b82f6;
       }
-
-      .win-title {
-        font-size: clamp(1.6rem, 5.5vw, 2.6rem);
-        font-weight: 900;
-        color: #10b981;
-        text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
-        margin-bottom: 1.2rem;
-        line-height: 1.2;
-        letter-spacing: -0.5px;
-        width: 100%;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-        text-transform: uppercase;
+      .green {
+        color: #22c55e;
       }
-
-      .win-desc {
-        color: var(--text-main);
-        font-size: clamp(0.95rem, 1.2vw, 1.1rem);
-        margin-bottom: 2.5rem;
-        line-height: 1.6;
-        padding: 0 10px;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-      }
-
-      /* --- CYBERPUNK VERIFICATION MATRIX --- */
-      .owner-section {
-        background: #04060b;
-        padding: 8rem 10% 4rem 10%;
-        text-align: center;
-        position: relative;
-        width: 100%;
-      }
-
-      .manifest-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        width: 100%;
-      }
-
-      .grid-4 {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 2rem;
-        margin-top: 5rem;
-        width: 100%;
-      }
-
-      .manifest-card {
-        background: linear-gradient(
-          180deg,
-          rgba(17, 23, 44, 0.6) 0%,
-          rgba(9, 12, 24, 0.9) 100%
-        );
-        border: 1px solid rgba(255, 255, 255, 0.04);
-        border-radius: 16px;
-        padding: 3rem 1.5rem;
-        text-align: center;
-        transition: var(--transition);
-        opacity: 0;
-        transform: translateY(30px);
-        position: relative;
-        overflow: hidden;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-        width: 100%;
-      }
-
-      .manifest-card.reveal {
-        opacity: 1;
-        transform: translateY(0);
-      }
-
-      .manifest-card:hover {
-        transform: translateY(-8px) scale(1.02);
-        border-color: var(--accent-primary);
-        box-shadow: 0 20px 45px rgba(99, 102, 241, 0.1);
-      }
-
-      .manifest-card .avatar-icon {
-        font-size: 2.6rem;
-        margin-bottom: 1.5rem;
-        position: relative;
-        z-index: 2;
-      }
-
-      .manifest-card h3 {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 0.3rem;
-        position: relative;
-        z-index: 2;
-        word-break: break-all;
-      }
-
-      .role {
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        font-weight: 700;
-        letter-spacing: 2px;
-        margin-bottom: 1.5rem;
-        position: relative;
-        z-index: 2;
-      }
-
-      .role.owner {
-        color: var(--role-owner);
-        text-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
-      }
-      .role.co-owner {
-        color: var(--role-co-owner);
-        text-shadow: 0 0 10px rgba(249, 115, 22, 0.2);
-      }
-      .role.manager {
-        color: var(--role-manager);
-        text-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
-      }
-      .role.admin {
-        color: var(--role-admin);
-        text-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
-      }
-
-      .meta-string {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        background: rgba(4, 6, 11, 0.6);
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
-        display: inline-block;
-        border: 1px solid rgba(255, 255, 255, 0.04);
-        position: relative;
-        z-index: 2;
-        max-width: 100%;
-        word-break: break-all;
-      }
-
-      /* --- TERMS OF SERVICE SECTION --- */
-      .tos-section {
-        background: #060811;
-        padding: 8rem 10% 6rem 10%;
-        width: 100%;
-      }
-
-      .tos-wrapper {
-        max-width: 1000px;
-        margin: 0 auto;
-        background: #0b0f1e;
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 20px;
-        padding: 3.5rem 3rem;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      }
-
-      .tos-notice {
-        background: rgba(239, 68, 68, 0.07);
-        border-left: 4px solid #ef4444;
-        padding: 1.2rem 1.8rem;
-        color: #fca5a5;
-        border-radius: 6px;
-        margin-bottom: 2.5rem;
-        font-size: 0.95rem;
-      }
-
-      .tos-scroller {
-        max-height: 450px;
-        overflow-y: auto;
-        padding-right: 1.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-      }
-
-      .tos-scroller::-webkit-scrollbar {
-        width: 6px;
-      }
-      .tos-scroller::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.02);
-      }
-      .tos-scroller::-webkit-scrollbar-thumb {
-        background: rgba(99, 102, 241, 0.3);
-        border-radius: 10px;
-      }
-      .tos-scroller::-webkit-scrollbar-thumb:hover {
-        background: var(--accent-primary);
-      }
-
-      .tos-rule-item {
-        background: rgba(255, 255, 255, 0.01);
-        border: 1px solid rgba(255, 255, 255, 0.03);
-        padding: 1.5rem;
-        border-radius: 10px;
-        transition: var(--transition);
-      }
-
-      .tos-rule-item:hover {
-        background: rgba(99, 102, 241, 0.03);
-        border-color: rgba(99, 102, 241, 0.2);
-        transform: translateX(4px);
-      }
-
-      .tos-rule-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 0.6rem;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .tos-rule-num {
-        color: var(--accent-cyan);
-        font-family: "JetBrains Mono", monospace;
-      }
-      .tos-rule-desc {
-        color: var(--text-muted);
-        font-size: 0.95rem;
-        text-align: justify;
-        line-height: 1.6;
-      }
-
-      /* --- FOOTER --- */
-      footer {
-        text-align: center;
-        padding: 4rem 1rem;
-        color: var(--text-muted);
-        border-top: 1px solid rgba(255, 255, 255, 0.03);
-        background: #03050a;
-        width: 100%;
-      }
-
-      @keyframes slideUpIn {
-        0% {
-          opacity: 0;
-          transform: translateY(40px);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes slideDownIn {
-        0% {
-          opacity: 0;
-          transform: translateY(-20px);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      /* --- SCREEN BOUND RESPONSIVENESS --- */
-      @media (max-width: 1024px) {
-        .section-padding,
-        .owner-section,
-        .tos-section {
-          padding-left: 5%;
-          padding-right: 5%;
-        }
-      }
-
-      @media (max-width: 968px) {
-        .panel-wrapper {
-          grid-template-columns: 1fr;
-          padding: 3rem 2rem;
-          gap: 2.5rem;
-        }
-      }
-
-      @media (max-width: 768px) {
-        header {
-          padding: 1.5rem 5%;
-        }
-        nav {
-          display: none;
-        }
-        .hero {
-          padding-top: 7rem;
-          min-height: auto;
-        }
-        .hero-btn-group {
-          flex-direction: column;
-          gap: 0.8rem;
-        }
-        .btn-secondary {
-          margin-left: 0;
-          display: inline-block;
-          width: 100%;
-        }
-        .btn-primary {
-          display: inline-block;
-          width: 100%;
-        }
-        .section-padding {
-          padding-top: 6rem;
-          padding-bottom: 3rem;
-        }
-        .tos-wrapper {
-          padding: 2rem 1.5rem;
-        }
-        .tos-scroller {
-          padding-right: 0.5rem;
-        }
-        body:not(.show-normal-cursor),
-        body:not(.show-normal-cursor) * {
-          cursor: default !important;
-        }
+      .hidden {
+        display: none;
       }
     </style>
   </head>
-  <body class="captcha-locked">
-    <div class="captcha-overlay" id="captcha-gate">
-      <div class="captcha-box">
-        <h2>Security Verification</h2>
-        <p>
-          Please solve the automated letter matrix string below to establish
-          connection access nodes.
-        </p>
+  <body>
+    <div class="cursor" id="cursor"></div>
 
-        <div class="captcha-display-wrapper">
-          <div class="captcha-code-container" id="captchaCode">A7B8X</div>
-          <button
-            class="captcha-refresh-btn"
-            onclick="generateCaptcha()"
-            title="Regenerate Code"
-          >
-            🔄
-          </button>
-        </div>
+    <nav>
+      <div class="logo">DG HOST</div>
+      <select class="currency-box" id="currency" onchange="convertPrices()">
+        <option value="USD">USD ($)</option>
+        <option value="INR">INR (₹)</option>
+        <option value="NPR">NPR (रु)</option>
+      </select>
+    </nav>
 
-        <input
-          type="text"
-          class="captcha-input-field"
-          id="captchaInput"
-          placeholder="TYPE CAPTCHA CODE HERE..."
-          autocomplete="off"
-          maxlength="6"
-        />
-        <div class="captcha-error-msg" id="captchaError">
-          Invalid security string code sequence. Try again!
-        </div>
-
-        <button
-          class="btn btn-primary"
-          onclick="verifyCaptcha()"
-          style="width: 100%; padding: 1.1rem"
-        >
-          Verify Integrity Matrix
-        </button>
-      </div>
-    </div>
-
-    <div class="custom-pointer" id="pointer"></div>
-    <div class="cursor-aura" id="aura"></div>
-    <canvas id="flower-canvas"></canvas>
-
-    <div class="win-overlay" id="victory-screen">
-      <div class="win-modal">
-        <div
-          style="
-            font-size: clamp(2.5rem, 6vw, 3.5rem);
-            margin-bottom: 1rem;
-            user-select: none;
-          "
-        >
-          🌸🎉🌸
-        </div>
-        <h2 class="win-title">Congratulations!</h2>
-        <p class="win-desc">
-          You successfully bypassed the verification matrix loops and minimized
-          node tracking latency!
-        </p>
-        <button
-          class="btn btn-primary"
-          onclick="closeVictoryScreen()"
-          style="width: 100%; padding: 1.2rem"
-        >
-          Deploy Access Sequence Now
-        </button>
-      </div>
-    </div>
-
-    <header>
-      <div class="logo">DG CLOUD</div>
-      <nav>
-        <a href="#pricing">Frameworks</a>
-        <a href="#panel">Control Hub</a>
-        <a href="#owner">Verification Matrix</a>
-        <a href="#tos">Legal Terms</a>
-      </nav>
+    <header id="home" class="hero">
+      <h1>Professional Hosting, Perfected</h1>
+      <button
+        class="btn"
+        onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})"
+      >
+        Get Started
+      </button>
     </header>
 
-    <section class="hero">
-      <h1>Deploy Assets Globally on <span>Next-Gen Architecture</span></h1>
-      <p>
-        Experience ultra-low latency, decentralized redundancy, and automated
-        scaling built for modern developers.
-      </p>
-      <div class="hero-btn-group">
-        <a href="#pricing" class="btn btn-primary">View Plans</a>
-        <a href="#panel" class="btn btn-secondary">System Dashboard</a>
-      </div>
-    </section>
-
-    <section id="pricing" class="section-padding">
-      <h2 class="section-title">Flexible Infrastructure Plans</h2>
-      <p class="section-subtitle">
-        High performance node allocations provisioning instant cloud deployment
-      </p>
-
-      <div class="tabs-container">
-        <button class="tab-btn active" onclick="switchTab('mc-plans')">
-          Minecraft Plans
-        </button>
-        <button class="tab-btn" onclick="switchTab('vps-plans')">
+    <section id="plans" class="container">
+      <div class="tabs">
+        <button class="tab-btn active" id="b-vps" onclick="show('vps')">
           VPS Plans
         </button>
+        <button class="tab-btn" id="b-vds" onclick="show('vds')">
+          VDS Plans
+        </button>
+        <button class="tab-btn" id="b-mc" onclick="show('mc')">
+          Minecraft
+        </button>
       </div>
 
-      <div id="mc-plans" class="pricing-grid-wrapper active">
-        <div class="pricing-card">
-          <div>
-            <h3>MC Plan Starter</h3>
-            <div class="price">₹40<span>/mo</span></div>
-            <ul class="pricing-features">
-              <li>2 Cores CPU</li>
-              <li>4 GB RAM</li>
-              <li>10 GB NVMe SSD</li>
-              <li>DDoS Mitigation Layer</li>
-            </ul>
+      <!-- VPS Section -->
+      <div id="vps">
+        <h2>Intel-VPS</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Starter ✅</h3>
+            <p>6 vCPU, 16GB RAM, 200GB Disk</p>
+            <div class="price" data-usd="9.45">$9.45</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
           </div>
-          <a
-            href="https://discord.gg/5YUbRy4xP9"
-            target="_blank"
-            class="btn btn-secondary"
-            style="margin: 0"
-            >Deploy Server</a
-          >
+          <div class="card">
+            <h3>Lite 🔦</h3>
+            <p>8 vCPU, 32GB RAM, 320GB Disk</p>
+            <div class="price" data-usd="17.78">$17.78</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Basic 🚨</h3>
+            <p>12 vCPU, 48GB RAM, 512GB Disk</p>
+            <div class="price" data-usd="26.67">$26.67</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Standard ⚡</h3>
+            <p>16 vCPU, 64GB RAM, 600GB Disk</p>
+            <div class="price" data-usd="35.56">$35.56</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
         </div>
-        <div class="pricing-card popular">
-          <div class="badge">Best For Groups</div>
-          <div>
-            <h3>MC Plan Pro</h3>
-            <div class="price">₹80<span>/mo</span></div>
-            <ul class="pricing-features">
-              <li>4 Cores CPU</li>
-              <li>8 GB RAM</li>
-              <li>20 GB NVMe SSD</li>
-              <li>High-Performance Garb-Coll</li>
-            </ul>
+        <h2>Platinum-VPS</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Lite 🚀</h3>
+            <p>8 vCPU, 16GB RAM, 200GB NVMe</p>
+            <div class="price" data-usd="14.22">$14.22</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
           </div>
-          <a
-            href="https://discord.gg/5YUbRy4xP9"
-            target="_blank"
-            class="btn btn-primary"
-            style="margin: 0"
-            >Deploy Server</a
-          >
+          <div class="card">
+            <h3>Basic 🌟</h3>
+            <p>12 vCPU, 32GB RAM, 320GB NVMe</p>
+            <div class="price" data-usd="26.67">$26.67</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Standard 🔥</h3>
+            <p>18 vCPU, 64GB RAM, 512GB NVMe</p>
+            <div class="price" data-usd="53.33">$53.33</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+        </div>
+        <h2>Ryzen-VPS</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Lite 🚀</h3>
+            <p>4 vCPU, 16GB RAM, 80GB NVMe, Nvidia GPU</p>
+            <div class="price" data-usd="23.32">$23.32</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Basic 🌟</h3>
+            <p>8 vCPU, 32GB RAM, 128GB NVMe, Nvidia GPU</p>
+            <div class="price" data-usd="45.54">$45.54</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Standard ✨</h3>
+            <p>12 vCPU, 48GB RAM, 256GB NVMe, Nvidia GPU</p>
+            <div class="price" data-usd="84.43">$84.43</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Premium 👑</h3>
+            <p>16 vCPU, 64GB RAM, 512GB NVMe, Nvidia GPU</p>
+            <div class="price" data-usd="112.21">$112.21</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- VDS Section -->
+      <div id="vds" class="hidden">
+        <h2>Intel-VDS (Delhi)</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Starter 🚀</h3>
+            <p>4 Cores, 32GB RAM, 256GB NVMe</p>
+            <div class="price" data-usd="16.67">$16.67</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Lite ✨</h3>
+            <p>6 Cores, 48GB RAM, 356GB NVMe</p>
+            <div class="price" data-usd="24.44">$24.44</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Basic 🌟</h3>
+            <p>8 Cores, 64GB RAM, 512GB NVMe</p>
+            <div class="price" data-usd="33.33">$33.33</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Standard 🔥</h3>
+            <p>12 Cores, 128GB RAM, 960GB NVMe</p>
+            <div class="price" data-usd="68.89">$68.89</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Premium 👑</h3>
+            <p>16 Cores, 180GB RAM, 1.5TB NVMe</p>
+            <div class="price" data-usd="88.89">$88.89</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Ultra 💎</h3>
+            <p>22 Cores, 256GB RAM, 1.5TB NVMe</p>
+            <div class="price" data-usd="131.11">$131.11</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+        </div>
+        <h2>Platinum-VDS (Noida)</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Starter 🚀</h3>
+            <p>8 Cores, 32GB RAM, 256GB NVMe</p>
+            <div class="price" data-usd="29.99">$29.99</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Lite ✨</h3>
+            <p>12 Cores, 48GB RAM, 356GB NVMe</p>
+            <div class="price" data-usd="41.10">$41.10</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Basic 🌟</h3>
+            <p>16 Cores, 64GB RAM, 512GB NVMe</p>
+            <div class="price" data-usd="52.21">$52.21</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Standard 🔥</h3>
+            <p>24 Cores, 128GB RAM, 960GB NVMe</p>
+            <div class="price" data-usd="93.32">$93.32</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Premium 👑</h3>
+            <p>30 Cores, 180GB RAM, 1.5TB NVMe</p>
+            <div class="price" data-usd="118.88">$118.88</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
+          <div class="card">
+            <h3>Ultra 💎</h3>
+            <p>36 Cores, 256GB RAM, 1.5TB NVMe</p>
+            <div class="price" data-usd="166.65">$166.65</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
+          </div>
         </div>
       </div>
 
-      <div id="vps-plans" class="pricing-grid-wrapper">
-        <div class="pricing-card">
-          <div>
-            <h3>VPS Entry</h3>
-            <div class="price">₹50<span>/mo</span></div>
-            <ul class="pricing-features">
-              <li>1 Core CPU</li>
-              <li>1 GB RAM</li>
-              <li>20 GB NVMe SSD</li>
-              <li>Isolated Virtual Environment</li>
-            </ul>
-          </div>
-          <a
-            href="https://discord.gg/5YUbRy4xP9"
-            target="_blank"
-            class="btn btn-secondary"
-            style="margin: 0"
-            >Deploy Node</a
-          >
-        </div>
-        <div class="pricing-card popular">
-          <div class="badge">Value Choice</div>
-          <div>
-            <h3>VPS Advanced</h3>
-            <div class="price">₹250<span>/mo</span></div>
-            <ul class="pricing-features">
-              <li>4 Cores CPU</li>
-              <li>6 GB RAM</li>
-              <li>60 GB NVMe SSD</li>
-              <li>Dedicated Network Routing</li>
-            </ul>
-          </div>
-          <a
-            href="https://discord.gg/5YUbRy4xP9"
-            target="_blank"
-            class="btn btn-primary"
-            style="margin: 0"
-            >Deploy Node</a
-          >
-        </div>
-        <div class="pricing-card">
-          <div>
-            <h3>VPS Elite</h3>
-            <div class="price">₹350<span>/mo</span></div>
-            <ul class="pricing-features">
-              <li>4 vCores CPU</li>
-              <li>8 GB RAM</li>
-              <li>100 GB NVMe SSD</li>
-              <li>Ultimate Enterprise Operations</li>
-            </ul>
-          </div>
-          <a
-            href="https://discord.gg/5YUbRy4xP9"
-            target="_blank"
-            class="btn btn-secondary"
-            style="margin: 0"
-            >Deploy Node</a
-          >
-        </div>
-      </div>
-    </section>
-
-    <section id="panel" class="section-padding panel-section">
-      <div class="panel-outer-container">
-        <div class="panel-wrapper">
-          <div>
-            <span class="panel-tag">Unified Control Hub</span>
-            <h2>Enterprise Management Panel</h2>
-            <p>
-              Boot, reboot, configure custom firewalls, scale memory footprints
-              dynamically, and manage network assignments cleanly inside an
-              optimized host dashboard ecosystem.
-            </p>
-            <a
-              href="https://gcpan.dgcloud.qzz.io/"
-              id="panel-link"
-              target="_blank"
-              class="btn btn-primary btn-locked"
-            >
-              Access Control Panel
-            </a>
-          </div>
-
-          <div class="game-container">
-            <div class="game-header">
-              <div class="game-title">⚡ OVERCLOCK NODE MATCH</div>
-              <div class="game-stats">
-                Nodes Synchronized: <span id="game-score">0</span>/6 | Cycles:
-                <span id="game-moves">0</span>
-              </div>
+      <!-- MC Section -->
+      <div id="mc" class="hidden">
+        <h2>Minecraft Plans</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Starter Plan ⛏️</h3>
+            <p>Ram: 2 Gigabytes</p>
+            <p>Cpu: 100% (1v Core)</p>
+            <p>Location: US 🇺🇸</p>
+            <p>Performance: Fast Chunk render</p>
+            <div class="price" data-usd="0.53" data-inr="50" data-npr="79">
+              $0.53
             </div>
-
-            <div class="game-grid" id="grid-matrix"></div>
-
-            <div
-              class="game-message"
-              id="game-status"
-              style="color: var(--text-muted)"
-            >
-              Pair matching cloud cluster elements to optimize latency routing
-              blocks.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="owner" class="owner-section">
-      <div class="manifest-container">
-        <div class="manifest-header">
-          <h2 class="section-title" style="margin-bottom: 1rem">
-            Cryptographic Verification Matrix
-          </h2>
-          <p style="color: var(--text-muted)">
-            Query infrastructure verification logs directly inside the cloud
-            access database cluster loop.
-          </p>
-          <button
-            id="revealBtn"
-            class="btn btn-primary"
-            style="margin-top: 2rem"
-          >
-            Initialize Verification Sequence
-          </button>
-        </div>
-
-        <div class="grid-4">
-          <div class="manifest-card">
-            <div class="avatar-icon">🔑</div>
-            <h3>DgAryan</h3>
-            <div class="role owner">[Owner]</div>
-            <div class="meta-string">SYS-AUTH: OMEGA_01</div>
-          </div>
-          <div class="manifest-card">
-            <div class="avatar-icon">👑</div>
-            <h3>Aayush DC</h3>
-            <div class="role co-owner">[Co-Owner]</div>
-            <div class="meta-string">SYS-AUTH: ALPHA_DELTA</div>
-          </div>
-          <div class="manifest-card">
-            <div class="avatar-icon">🛡️</div>
-            <h3>ZEROX</h3>
-            <div class="role manager">[Manager]</div>
-            <div class="meta-string">SYS-AUTH: SEC_BETA_2</div>
-          </div>
-          <div class="manifest-card">
-            <div class="avatar-icon">👤</div>
-            <h3>VoidStark</h3>
-            <div class="role admin">[Admin]</div>
-            <div class="meta-string">SYS-AUTH: MOD_GAMMA_9</div>
+            <a href="https://discord.gg/h8R4hfYxNx" class="buy-btn">Buy Now</a>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="tos" class="tos-section">
-      <div class="tos-wrapper">
-        <h2
-          class="section-title"
-          style="font-size: 2.2rem; text-align: left; margin-bottom: 1rem"
-        >
-          Terms of Service
-        </h2>
-        <p style="color: var(--text-muted); margin-bottom: 2rem">
-          Last Updated: May 2026
-        </p>
-
-        <div class="tos-notice">
-          <strong>CRITICAL NOTICE:</strong> By purchasing or using any service
-          from DG Cloud, you unconditionally agree to all 30 rules stated below.
-          If you do not agree, stop using our platform immediately.
+    <section class="team-section">
+      <h2>Host Manifest</h2>
+      <div class="team-grid">
+        <div class="team-card">
+          <h3>Aayush</h3>
+          <div class="red">Owner</div>
         </div>
-
-        <div class="tos-scroller">
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">01.</span> Ultimate Right to
-              Discontinue
-            </div>
-            <div class="tos-rule-desc">
-              DG Cloud reserves the absolute right to shut down, stop, or
-              permanently close any hosting service or the entire platform at
-              any given time without any prior notice. The decision will be
-              final and binding.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">02.</span> Absolute No-Refund Policy
-            </div>
-            <div class="tos-rule-desc">
-              Once 24 hours have passed from the time of your purchase, you are
-              completely ineligible for a refund under any circumstances. No
-              requests will be entertained after this period.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">03.</span> Platform Closure Loss
-              Acceptance
-            </div>
-            <div class="tos-rule-desc">
-              If DG Cloud decides to terminate or close its business in the
-              future, you cannot force, demand, or legally compel us to issue
-              any partial or full refund. Any resulting financial or digital
-              loss is strictly your own problem.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">04.</span> Instant Termination for Rule
-              Violation
-            </div>
-            <div class="tos-rule-desc">
-              We reserve the right to immediately delete or suspend your hosting
-              account without notice if you are found violating any of our
-              background rules. No backup will be provided in this case.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">05.</span> Unilateral Terms
-              Modification
-            </div>
-            <div class="tos-rule-desc">
-              DG Cloud can change, modify, add, or remove any clause inside
-              these Terms of Service at any moment without notifying users. It
-              is your responsibility to check this page regularly.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">06.</span> Illegal Content Hosting Ban
-            </div>
-            <div class="tos-rule-desc">
-              You are strictly prohibited from hosting copyrighted material,
-              cracked scripts, nulled themes, phishing pages, or any form of
-              illegal software on our servers.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">07.</span> Server Resource Abuse
-            </div>
-            <div class="tos-rule-desc">
-              If your website consumes excessive CPU, RAM, or I/O limits
-              consistently, causing server degradation for other users, your
-              service will be automatically throttled or terminated.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">08.</span> Strict Crypto Mining
-              Prohibition
-            </div>
-            <div class="tos-rule-desc">
-              Using our hosting infrastructure, VPS, or cloud servers for
-              cryptocurrency mining, node operations, or plotting is completely
-              forbidden and results in an immediate ban.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">09.</span> DDOS & Cyber Attacks
-            </div>
-            <div class="tos-rule-desc">
-              If any account is found launching or receiving heavy DDoS, DoS,
-              brute-force attacks, or scanning external networks, the respective
-              account will be permanently terminated without a refund.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">10.</span> Zero Spamming Policy
-            </div>
-            <div class="tos-rule-desc">
-              Using our mail servers or hosting accounts to send bulk emails,
-              marketing spam, or unsolicited messages is banned. Mass-mailing
-              activities will trigger automated system blocks.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">11.</span> No Backup Liability
-            </div>
-            <div class="tos-rule-desc">
-              While we may maintain server logs, DG Cloud does not guarantee
-              data safety. Backups are entirely the user's responsibility. If
-              your data is lost due to any error, we hold zero liability.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">12.</span> Zero Uptime Guarantees
-            </div>
-            <div class="tos-rule-desc">
-              We aim for stability, but we do not guarantee 100% server uptime.
-              Any network downtime, network routing failure, or server
-              maintenance loss is not subject to financial compensation.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">13.</span> Account Sharing & Reselling
-              Ban
-            </div>
-            <div class="tos-rule-desc">
-              You may not share your DG Cloud client panel access or resell
-              sub-accounts to third parties unless you are officially subscribed
-              to a designated reseller package.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">14.</span> Fake Details & KYC
-            </div>
-            <div class="tos-rule-desc">
-              Registering with obvious fake names, disposable temporary emails,
-              or proxy IP addresses is prohibited. Accounts detected as
-              fraudulent during sign-up will be purged immediately.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">15.</span> Support Staff Abuse
-            </div>
-            <div class="tos-rule-desc">
-              Any use of abusive, threatening, or vulgar language towards DG
-              Cloud support staff over live chat or tickets will result in
-              immediate termination of all active services.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">16.</span> Automatic Deletion on Expiry
-            </div>
-            <div class="tos-rule-desc">
-              If your renewal invoice is unpaid, your service will be suspended
-              immediately. If it remains unpaid for more than 3 days past the
-              due date, all data will be permanently wiped from the drive.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">17.</span> Payment Chargebacks
-            </div>
-            <div class="tos-rule-desc">
-              Initiating a dispute or chargeback via payment gateways without
-              talking to us first will lead to an instant, permanent ban of your
-              profile and blacklisting of your identity across partner networks.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">18.</span> Price Revision Authority
-            </div>
-            <div class="tos-rule-desc">
-              DG Cloud reserves the right to increase or change renewal prices
-              of hosting plans at any time based on server overhead costs
-              without providing prior explanations.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">19.</span> Third-Party API
-              Dependability
-            </div>
-            <div class="tos-rule-desc">
-              If our services rely on any third-party software, licenses, or
-              APIs, and they discontinue their services, DG Cloud cannot be held
-              responsible for the broken functionality.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">20.</span> Storage Node Abuse
-            </div>
-            <div class="tos-rule-desc">
-              Our hosting accounts are for running live websites only. Using
-              your hosting space as a personal backup cloud, file storage dump,
-              or movie downloading mirror site is completely banned.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">21.</span> Proxy/VPN Server
-              Restrictions
-            </div>
-            <div class="tos-rule-desc">
-              You cannot host public proxy scripts, VPN networks, TOR relays, or
-              open trackers on our cloud hosting setups due to network security
-              protocols.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">22.</span> Inbound Traffic Flooding
-            </div>
-            <div class="tos-rule-desc">
-              If a user website receives malicious heavy traffic bot streams
-              that threaten the overall network node, we will take down the
-              domain link immediately until resolution.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">23.</span> Malware and Infected Code
-            </div>
-            <div class="tos-rule-desc">
-              If our automatic scanner catches malware, shell codes, or viruses
-              inside your WordPress/HTML directories, your site will be isolated
-              instantly without warning.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">24.</span> Chat Rooms and Bot Scripts
-            </div>
-            <div class="tos-rule-desc">
-              Running high-resource background processes like standalone IRC
-              bots, continuous chat rooms, or persistent scraper loops on shared
-              hosting plans is strictly blocked.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">25.</span> Legal Agency Cooperation
-            </div>
-            <div class="tos-rule-desc">
-              If any local or cyber law enforcement agency contacts us regarding
-              your hosted data, we will hand over your account logs and details
-              directly without requiring your permission.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">26.</span> Hardware Failure Events
-            </div>
-            <div class="tos-rule-desc">
-              In case of physical server drive failures, data corruption, or
-              catastrophic hardware breakdowns, DG Cloud's only duty is to
-              restore a clean server node. Data recovery is not guaranteed.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">27.</span> No Service Migration
-              Assurances
-            </div>
-            <div class="tos-rule-desc">
-              While we provide free site migration assistance, we do not take
-              responsibility if your database breaks, files go missing, or
-              configurations mismatch during the transition.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">28.</span> Affiliate and Referral Rules
-            </div>
-            <div class="tos-rule-desc">
-              Any system loophole manipulation, self-referrals, or fake payouts
-              generation inside our affiliate structure will cause immediate
-              forfeiture of all balances.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">29.</span> Force Majeure
-              (Uncontrollable Events)
-            </div>
-            <div class="tos-rule-desc">
-              DG Cloud is not liable for any failure or downtime caused by
-              natural disasters, global internet blackouts, war, or cloud
-              infrastructure provider blockages.
-            </div>
-          </div>
-          <div class="tos-rule-item">
-            <div class="tos-rule-title">
-              <span class="tos-rule-num">30.</span> Complete Finality of
-              Agreement
-            </div>
-            <div class="tos-rule-desc">
-              These terms constitute the final, binding, and ultimate agreement
-              between you and DG Cloud. No verbal claims, chat promises, or old
-              policies will stand valid against these 30 rules.
-            </div>
-          </div>
+        <div class="team-card">
+          <h3>Subeen Gurung</h3>
+          <div class="green">Stock Provider</div>
+        </div>
+        <div class="team-card">
+          <h3>VoidStark</h3>
+          <div class="purple">Manager</div>
+        </div>
+        <div class="team-card">
+          <h3>BOSS1652</h3>
+          <div class="blue">Moderator</div>
         </div>
       </div>
     </section>
-
-    <footer>
-      <p>
-        &copy; 2026 DG Cloud. Distributed Framework Nodes. All Infrastructure
-        Intact.
-      </p>
-    </footer>
 
     <script>
-      /* --- DYNAMIC SYSTEM CAPTCHA GATEWAY ENGINE --- */
-      let generatedCaptchaCode = "";
+      const rates = { USD: 1, INR: 84, NPR: 134 };
+      const symbols = { USD: "$", INR: "₹", NPR: "रु" };
 
-      function generateCaptcha() {
-        const characters = "ABCDEFGHJKLMNOPQRSTUVWXYZ23456789"; // Removed tricky matching chars like I, L, 1, 0, O
-        let code = "";
-        for (let i = 0; i < 5; i++) {
-          code += characters.charAt(
-            Math.floor(Math.random() * characters.length)
-          );
-        }
-        generatedCaptchaCode = code;
-        document.getElementById("captchaCode").textContent = code;
-        document.getElementById("captchaInput").value = "";
-        document.getElementById("captchaError").style.visibility = "hidden";
-      }
-
-      function verifyCaptcha() {
-        const userInput = document
-          .getElementById("captchaInput")
-          .value.trim()
-          .toUpperCase();
-        const errorElement = document.getElementById("captchaError");
-        const gateOverlay = document.getElementById("captcha-gate"); // FIXED: ID matches HTML perfectly now
-
-        if (userInput === generatedCaptchaCode) {
-          // Captcha passed perfectly -> Unlock site bounds completely
-          gateOverlay.classList.add("verified");
-          document.body.classList.remove("captcha-locked");
-        } else {
-          // Captcha failed -> Show dynamic system response error logs and regenerate
-          errorElement.style.visibility = "visible";
-          generateCaptcha();
-          document.getElementById("captchaInput").focus();
-        }
-      }
-
-      // Pre-fire generator loop instantly when browser initial triggers start
-      generateCaptcha();
-
-      // Permit hitting standard 'Enter' key inside the input section to run verification naturally
-      document
-        .getElementById("captchaInput")
-        .addEventListener("keyup", function (event) {
-          if (event.key === "Enter") {
-            verifyCaptcha();
+      function convertPrices() {
+        const currency = document.getElementById("currency").value;
+        document.querySelectorAll(".price").forEach((el) => {
+          const customPrice = el.getAttribute("data-" + currency.toLowerCase());
+          if (customPrice) {
+            el.innerText = symbols[currency] + customPrice;
+          } else {
+            const usdPrice = parseFloat(el.getAttribute("data-usd"));
+            el.innerText =
+              symbols[currency] + (usdPrice * rates[currency]).toFixed(2);
           }
         });
-
-      /* --- TAB SWITCHING ARCHITECTURE --- */
-      function switchTab(tabId) {
-        document.querySelectorAll(".pricing-grid-wrapper").forEach((grid) => {
-          grid.classList.remove("active");
-        });
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
-          btn.classList.remove("active");
-        });
-        document.getElementById(tabId).classList.add("active");
-        event.currentTarget.classList.add("active");
       }
 
-      /* --- WINDOWS NEON CURSOR TRACKING --- */
-      const pointer = document.getElementById("pointer");
-      const aura = document.getElementById("aura");
-      let mouseX = -100,
-        mouseY = -100;
-      let auraX = -100,
-        auraY = -100;
-
-      window.addEventListener(
-        "mousemove",
-        (e) => {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          pointer.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-        },
-        { passive: true }
-      );
-
-      function animateAura() {
-        let dx = mouseX - auraX;
-        let dy = mouseY - auraY;
-        auraX += dx * 0.12;
-        auraY += dy * 0.12;
-        aura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0)`;
-        requestAnimationFrame(animateAura);
-      }
-      animateAura();
-
-      function setupHoverListeners() {
-        const interactiveElements =
-          "a, button, input, select, textarea, .tab-btn, .panel-wrapper, .pricing-card, .tos-rule-item, .game-card, .captcha-refresh-btn";
-        document.querySelectorAll(interactiveElements).forEach((el) => {
-          el.addEventListener("mouseenter", () => {
-            if (!document.body.classList.contains("show-normal-cursor")) {
-              document.body.classList.add("cursor-hovering");
-            }
-          });
-          el.addEventListener("mouseleave", () => {
-            document.body.classList.remove("cursor-hovering");
-          });
-        });
-      }
-
-      /* --- MATRIX VERIFICATION SEQUENCE --- */
-      const revealBtn = document.getElementById("revealBtn");
-      const cards = document.querySelectorAll(".manifest-card");
-
-      revealBtn.addEventListener("click", () => {
-        cards.forEach((card, index) => {
-          setTimeout(() => {
-            card.classList.add("reveal");
-          }, index * 150);
-        });
-        revealBtn.innerHTML = "Clearance Matrix Verified ✓";
-        revealBtn.style.background = "#10b981";
-        revealBtn.style.boxShadow = "0 0 20px rgba(16, 185, 129, 0.4)";
+      const cursor = document.getElementById("cursor");
+      document.addEventListener("mousemove", (e) => {
+        cursor.style.left = e.clientX + "px";
+        cursor.style.top = e.clientY + "px";
       });
 
-      /* --- CYBER RETRO MINI-GAME NODE LOGIC --- */
-      const icons = [
-        "💾",
-        "🛡️",
-        "⚡",
-        "💻",
-        "🛰️",
-        "🔑",
-        "💾",
-        "🛡️",
-        "⚡",
-        "💻",
-        "🛰️",
-        "🔑",
-      ];
-      let gameDeck = icons.sort(() => Math.random() - 0.5);
+      function show(id) {
+        document.getElementById("vps").classList.toggle("hidden", id !== "vps");
+        document.getElementById("vds").classList.toggle("hidden", id !== "vds");
+        document.getElementById("mc").classList.toggle("hidden", id !== "mc");
 
-      const gridMatrix = document.getElementById("grid-matrix");
-      const scoreDisplay = document.getElementById("game-score");
-      const movesDisplay = document.getElementById("game-moves");
-      const statusDisplay = document.getElementById("game-status");
-      const panelLink = document.getElementById("panel-link");
-      const victoryScreen = document.getElementById("victory-screen");
-
-      let flippedCards = [];
-      let matchedPairs = 0;
-      let moveCount = 0;
-      let gameWon = false;
-      let stopStorm = false;
-
-      function createGameBoard() {
-        gridMatrix.innerHTML = "";
-        gameDeck.forEach((icon, index) => {
-          const card = document.createElement("div");
-          card.className = "game-card";
-          card.dataset.icon = icon;
-          card.dataset.id = index;
-          card.textContent = icon;
-          card.addEventListener("click", flipCard);
-          gridMatrix.appendChild(card);
-        });
-        setupHoverListeners();
-      }
-
-      function flipCard() {
-        if (
-          flippedCards.length >= 2 ||
-          this.classList.contains("flipped") ||
-          this.classList.contains("matched")
-        )
-          return;
-
-        this.classList.add("flipped");
-        flippedCards.push(this);
-
-        if (flippedCards.length === 2) {
-          moveCount++;
-          movesDisplay.textContent = moveCount;
-          checkForMatch();
-        }
-      }
-
-      function checkForMatch() {
-        const [card1, card2] = flippedCards;
-
-        if (card1.dataset.icon === card2.dataset.icon) {
-          card1.classList.add("matched");
-          card2.classList.add("matched");
-          matchedPairs++;
-          scoreDisplay.textContent = matchedPairs;
-          flippedCards = [];
-
-          if (matchedPairs === 6) {
-            gameWon = true;
-            statusDisplay.textContent =
-              "🔓 CORE LINK OPTIMIZED: Architecture Synchronized Perfectly!";
-            statusDisplay.style.color = "#10b981";
-
-            panelLink.classList.remove("btn-locked");
-            panelLink.style.border = "none";
-
-            document.body.classList.add("show-normal-cursor");
-
-            setTimeout(() => {
-              victoryScreen.classList.add("active");
-            }, 400);
-
-            setTimeout(() => {
-              stopStorm = true;
-            }, 3000);
-          } else {
-            statusDisplay.textContent =
-              "Cluster sequence synchronized successfully.";
-            statusDisplay.style.color = "#06b6d4";
-          }
-        } else {
-          statusDisplay.textContent =
-            "Latency sync mismatch. Resetting array blocks...";
-          statusDisplay.style.color = "#ef4444";
-          setTimeout(() => {
-            card1.classList.remove("flipped");
-            card2.classList.remove("flipped");
-            flippedCards = [];
-          }, 800);
-        }
-      }
-
-      function closeVictoryScreen() {
-        victoryScreen.classList.remove("active");
-        document.getElementById("panel").scrollIntoView({ behavior: "smooth" });
-      }
-
-      createGameBoard();
-
-      /* --- BACKGROUND BLOSSOM ANIMATION ENGINE --- */
-      const canvas = document.getElementById("flower-canvas");
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        let w = (canvas.width = window.innerWidth);
-        let h = (canvas.height = window.innerHeight);
-
-        let petals = Array.from({ length: 12 }, () => createPetal());
-
-        function createPetal(isExplosion = false) {
-          return {
-            x: Math.random() * w,
-            y: isExplosion ? -20 : Math.random() * h,
-            size: Math.random() * 8 + 6,
-            speedY: isExplosion
-              ? Math.random() * 3 + 2.5
-              : Math.random() * 0.8 + 0.4,
-            speedX: Math.random() * 1.5 - 0.75,
-            opacity: Math.random() * 0.4 + 0.3,
-          };
-        }
-
-        window.addEventListener(
-          "resize",
-          () => {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
-          },
-          { passive: true }
-        );
-
-        function drawPetals() {
-          ctx.clearRect(0, 0, w, h);
-
-          if (gameWon && !stopStorm && petals.length < 100) {
-            petals.push(createPetal(true));
-          }
-
-          if (stopStorm && petals.length > 12) {
-            petals = petals.filter((p) => p.y < h && p.y > -5);
-            if (petals.length < 12) {
-              petals.push(createPetal());
-            }
-          }
-
-          petals.forEach((p) => {
-            p.y += p.speedY;
-            p.x += p.speedX;
-
-            if (p.y > h) {
-              p.y = -10;
-              p.x = Math.random() * w;
-              if (stopStorm) {
-                p.speedY = Math.random() * 0.8 + 0.4;
-                p.speedX = Math.random() * 0.4 - 0.2;
-              }
-            }
-
-            ctx.fillStyle = `rgba(255, 183, 197, ${p.opacity})`;
-            ctx.shadowBlur = gameWon && !stopStorm ? 10 : 0;
-            ctx.shadowColor = "rgba(255, 105, 180, 0.5)";
-
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowBlur = 0;
-          });
-          requestAnimationFrame(drawPetals);
-        }
-        drawPetals();
+        document
+          .getElementById("b-vps")
+          .classList.toggle("active", id === "vps");
+        document
+          .getElementById("b-vds")
+          .classList.toggle("active", id === "vds");
+        document.getElementById("b-mc").classList.toggle("active", id === "mc");
       }
     </script>
   </body>
